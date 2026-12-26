@@ -1,0 +1,367 @@
+/*
+ * Copyright (c) Contributors to the Open 3D Engine Project.
+ * For complete copyright and license terms please see the LICENSE at the root of this distribution.
+ *
+ * SPDX-License-Identifier: Apache-2.0 OR MIT
+ *
+ */
+
+#include <Atom/Features/SrgSemantics.azsli>
+
+ShaderResourceGroup DrawSrg : SRG_PerDraw
+{
+    row_major float4x4 m_worldToClip;
+
+    float4 m_uvInversed;
+    float4 m_lightDirection;
+    float4 m_lightColor;
+    float4 m_lightAmbient;
+    float4 m_mode;
+    float4 m_edgeParams;
+    float4 m_edgeColor;
+    float4 m_uvDistortionParams;
+    float4 m_blendParams;
+    float4 m_flipbookParams;
+    float4 m_flipbookParams2;
+    float4 m_flipbookInterp;
+    float4 m_softParticleParams;
+    float4 m_reconstruction1;
+    float4 m_reconstruction2;
+    float4 m_screenSize;
+    float4 m_distortionParams;
+
+    Sampler m_depthSampler
+    {
+        MinFilter = Point;
+        MagFilter = Point;
+        MipFilter = Point;
+        AddressU = Clamp;
+        AddressV = Clamp;
+        AddressW = Clamp;
+    };
+
+    Texture2D<float> m_depthTexture;
+
+    Texture2D m_alphaTexture;
+    Texture2D m_blendTexture;
+    Texture2D m_blendAlphaTexture;
+    Texture2D m_blendUVDistortionTexture;
+
+    Sampler m_alphaSampler
+    {
+        MinFilter = Linear;
+        MagFilter = Linear;
+        MipFilter = Linear;
+        AddressU = Wrap;
+        AddressV = Wrap;
+        AddressW = Wrap;
+    };
+
+    Sampler m_blendSampler
+    {
+        MinFilter = Linear;
+        MagFilter = Linear;
+        MipFilter = Linear;
+        AddressU = Wrap;
+        AddressV = Wrap;
+        AddressW = Wrap;
+    };
+
+    Sampler m_blendAlphaSampler
+    {
+        MinFilter = Linear;
+        MagFilter = Linear;
+        MipFilter = Linear;
+        AddressU = Wrap;
+        AddressV = Wrap;
+        AddressW = Wrap;
+    };
+
+    Sampler m_blendUVDistortionSampler
+    {
+        MinFilter = Linear;
+        MagFilter = Linear;
+        MipFilter = Linear;
+        AddressU = Wrap;
+        AddressV = Wrap;
+        AddressW = Wrap;
+    };
+
+    Texture2D m_uvDistortionTexture;
+
+    Sampler m_uvDistortionSampler
+    {
+        MinFilter = Linear;
+        MagFilter = Linear;
+        MipFilter = Linear;
+        AddressU = Wrap;
+        AddressV = Wrap;
+        AddressW = Wrap;
+    };
+
+    Texture2D m_texture;
+
+    Sampler m_sampler
+    {
+        MinFilter = Linear;
+        MagFilter = Linear;
+        MipFilter = Linear;
+        AddressU = Wrap;
+        AddressV = Wrap;
+        AddressW = Wrap;
+    };
+
+    Texture2D m_backgroundTexture;
+
+    Sampler m_backgroundSampler
+    {
+        MinFilter = Linear;
+        MagFilter = Linear;
+        MipFilter = Linear;
+        AddressU = Clamp;
+        AddressV = Clamp;
+        AddressW = Clamp;
+    };
+};
+
+struct VSInput
+{
+    float3 m_position : POSITION;
+    float4 m_color : COLOR0;
+    float4 m_normal : NORMAL;
+    float2 m_uv : TEXCOORD0;
+    float2 m_uvDistortion : TEXCOORD1;
+    float m_alphaThreshold : TEXCOORD2;
+    float2 m_alphaUV : TEXCOORD3;
+    float2 m_blendUV : TEXCOORD4;
+    float2 m_blendAlphaUV : TEXCOORD5;
+    float2 m_blendUVDistortionUV : TEXCOORD6;
+    float m_flipbookIndexAndNextRate : TEXCOORD7;
+    float4 m_tangent : TEXCOORD8;
+};
+
+struct VSOutput
+{
+    float4 m_position : SV_Position;
+    float4 m_color : COLOR0;
+    float4 m_normal : NORMAL;
+    float2 m_uv : TEXCOORD0;
+    float2 m_uvDistortion : TEXCOORD1;
+    float m_alphaThreshold : TEXCOORD2;
+    float2 m_alphaUV : TEXCOORD3;
+    float2 m_blendUV : TEXCOORD4;
+    float2 m_blendAlphaUV : TEXCOORD5;
+    float2 m_blendUVDistortionUV : TEXCOORD6;
+    float2 m_flipbookNextUV : TEXCOORD7;
+    float m_flipbookRate : TEXCOORD8;
+    float m_meshZ : TEXCOORD9;
+    float4 m_clipPos : TEXCOORD10;
+    float4 m_projTangent : TEXCOORD11;
+    float4 m_projBinormal : TEXCOORD12;
+};
+
+VSOutput MainVS(VSInput input)
+{
+    VSOutput output;
+
+    output.m_position = mul(DrawSrg::m_worldToClip, float4(input.m_position, 1.0f));
+    output.m_color = input.m_color;
+    output.m_normal = input.m_normal;
+    output.m_uv = DrawSrg::m_uvInversed.x + input.m_uv * DrawSrg::m_uvInversed.y;
+    output.m_uvDistortion = input.m_uvDistortion;
+    output.m_alphaThreshold = input.m_alphaThreshold;
+    output.m_alphaUV = input.m_alphaUV;
+    output.m_blendUV = input.m_blendUV;
+    output.m_blendAlphaUV = input.m_blendAlphaUV;
+    output.m_blendUVDistortionUV = input.m_blendUVDistortionUV;
+    output.m_meshZ = output.m_position.z / output.m_position.w;
+    output.m_clipPos = output.m_position;
+    output.m_projTangent = output.m_position;
+    output.m_projBinormal = output.m_position;
+
+    if (DrawSrg::m_distortionParams.w > 0.5f)
+    {
+        const float3 normal = input.m_normal.xyz * 2.0f - 1.0f;
+        const float3 tangent = input.m_tangent.xyz * 2.0f - 1.0f;
+        const float handedness = input.m_tangent.w * 2.0f - 1.0f;
+        const float3 binormal = cross(normal, tangent) * handedness;
+        output.m_projTangent = mul(DrawSrg::m_worldToClip, float4(input.m_position + tangent, 1.0f));
+        output.m_projBinormal = mul(DrawSrg::m_worldToClip, float4(input.m_position + binormal, 1.0f));
+    }
+
+    output.m_flipbookNextUV = float2(0.0f, 0.0f);
+    output.m_flipbookRate = 0.0f;
+    if (DrawSrg::m_flipbookParams.x > 0.0f)
+    {
+        output.m_flipbookRate = frac(input.m_flipbookIndexAndNextRate);
+        const float index = floor(input.m_flipbookIndexAndNextRate);
+        const float frameCount = DrawSrg::m_flipbookParams.z * DrawSrg::m_flipbookParams.w;
+        float nextIndex = index + 1.0f;
+        if (DrawSrg::m_flipbookParams.y < 0.5f)
+        {
+            nextIndex = min(nextIndex, frameCount - 1.0f);
+        }
+        else if (DrawSrg::m_flipbookParams.y < 1.5f)
+        {
+            nextIndex = fmod(nextIndex, frameCount);
+        }
+        else if (nextIndex >= frameCount)
+        {
+            nextIndex = frameCount - 2.0f - fmod(frameCount - 2.0f, frameCount);
+        }
+
+        float2 atlasUv = output.m_uv;
+        atlasUv.y = DrawSrg::m_uvInversed.x + DrawSrg::m_uvInversed.y * atlasUv.y;
+        const float divideX = DrawSrg::m_flipbookParams.z;
+        const float2 oneSize = DrawSrg::m_flipbookParams2.xy;
+        const float2 offset = DrawSrg::m_flipbookParams2.zw;
+        const float2 origin = atlasUv -
+            (float2(fmod(index, divideX), floor(index / divideX)) * oneSize + offset);
+        output.m_flipbookNextUV = origin +
+            (float2(fmod(nextIndex, divideX), floor(nextIndex / divideX)) * oneSize + offset);
+        output.m_flipbookNextUV.y =
+            DrawSrg::m_uvInversed.x + DrawSrg::m_uvInversed.y * output.m_flipbookNextUV.y;
+    }
+
+    return output;
+}
+
+struct PSOutput
+{
+    float4 m_color : SV_Target0;
+};
+
+PSOutput MainPS(VSOutput input)
+{
+    PSOutput output;
+
+    float2 uv = input.m_uv;
+    if (DrawSrg::m_uvDistortionParams.y > 0.5f)
+    {
+        float2 offset =
+            DrawSrg::m_uvDistortionTexture.Sample(DrawSrg::m_uvDistortionSampler, input.m_uvDistortion).rg;
+        offset = offset * 2.0f - 1.0f;
+        offset.y = -offset.y;
+        offset.y = DrawSrg::m_uvInversed.x + DrawSrg::m_uvInversed.y * offset.y;
+        uv += offset * DrawSrg::m_uvDistortionParams.x;
+    }
+
+    float4 color;
+
+    if (DrawSrg::m_distortionParams.w > 0.5f)
+    {
+        const float4 map = DrawSrg::m_texture.Sample(DrawSrg::m_sampler, uv);
+        const float2 pos = input.m_clipPos.xy / input.m_clipPos.w;
+        const float2 posR = input.m_projTangent.xy / input.m_projTangent.w;
+        const float2 posU = input.m_projBinormal.xy / input.m_projBinormal.w;
+        const float xscale = (map.r * 2.0f - 1.0f) * input.m_color.r * DrawSrg::m_distortionParams.x;
+        const float yscale = (map.g * 2.0f - 1.0f) * input.m_color.g * DrawSrg::m_distortionParams.x;
+        float2 bgUv = pos + (posR - pos) * xscale + (posU - pos) * yscale;
+        bgUv.x = (bgUv.x + 1.0f) * 0.5f;
+        bgUv.y = 1.0f - (bgUv.y + 1.0f) * 0.5f;
+        bgUv.y = DrawSrg::m_distortionParams.y + DrawSrg::m_distortionParams.z * bgUv.y;
+        color = float4(
+            DrawSrg::m_backgroundTexture.Sample(DrawSrg::m_backgroundSampler, bgUv).rgb,
+            map.a * input.m_color.a);
+        if (color.a == 0.0f)
+        {
+            discard;
+        }
+    }
+    else
+    {
+        color = DrawSrg::m_texture.Sample(DrawSrg::m_sampler, uv) * input.m_color;
+
+        if (DrawSrg::m_flipbookInterp.y > 0.5f)
+        {
+            const float4 nextColor =
+                DrawSrg::m_texture.Sample(DrawSrg::m_sampler, input.m_flipbookNextUV) * input.m_color;
+            color = lerp(color, nextColor, input.m_flipbookRate);
+        }
+
+        if (DrawSrg::m_blendParams.w > 0.5f)
+        {
+            const float4 alphaTexColor =
+                DrawSrg::m_alphaTexture.Sample(DrawSrg::m_alphaSampler, input.m_alphaUV + (uv - input.m_uv));
+            color.a *= alphaTexColor.r * alphaTexColor.a;
+        }
+
+        if (DrawSrg::m_blendParams.z > 0.5f)
+        {
+            float2 blendUvOffset = float2(0.0f, 0.0f);
+            if (DrawSrg::m_uvDistortionParams.z > 0.5f)
+            {
+                float2 blendSample = DrawSrg::m_blendUVDistortionTexture.Sample(
+                    DrawSrg::m_blendUVDistortionSampler, input.m_blendUVDistortionUV).rg;
+                blendSample = blendSample * 2.0f - 1.0f;
+                blendSample.y = -blendSample.y;
+                blendSample.y = DrawSrg::m_uvInversed.x + DrawSrg::m_uvInversed.y * blendSample.y;
+                blendUvOffset = blendSample * DrawSrg::m_blendParams.y;
+            }
+
+            float4 blendColor =
+                DrawSrg::m_blendTexture.Sample(DrawSrg::m_blendSampler, input.m_blendUV + blendUvOffset);
+            if (DrawSrg::m_uvDistortionParams.w > 0.5f)
+            {
+                const float4 blendAlpha = DrawSrg::m_blendAlphaTexture.Sample(
+                    DrawSrg::m_blendAlphaSampler, input.m_blendAlphaUV + blendUvOffset);
+                blendColor.a *= blendAlpha.r * blendAlpha.a;
+            }
+
+            if (DrawSrg::m_blendParams.x < 0.5f)
+            {
+                color.rgb = blendColor.a * blendColor.rgb + (1.0f - blendColor.a) * color.rgb;
+            }
+            else if (DrawSrg::m_blendParams.x < 1.5f)
+            {
+                color.rgb += blendColor.rgb * blendColor.a;
+            }
+            else if (DrawSrg::m_blendParams.x < 2.5f)
+            {
+                color.rgb -= blendColor.rgb * blendColor.a;
+            }
+            else
+            {
+                color.rgb *= blendColor.rgb * blendColor.a;
+            }
+        }
+
+        if (DrawSrg::m_mode.x > 0.5f)
+        {
+            const float3 lightVector = normalize(DrawSrg::m_lightDirection.xyz);
+            const float3 shading = saturate(dot(normalize(input.m_normal.xyz * 2.0f - 1.0f), lightVector)) *
+                DrawSrg::m_lightColor.rgb + DrawSrg::m_lightAmbient.rgb;
+            color.rgb *= shading;
+        }
+
+        if (color.a <= max(0.0f, input.m_alphaThreshold))
+        {
+            discard;
+        }
+        color.rgb = lerp(
+            DrawSrg::m_edgeColor.rgb * DrawSrg::m_edgeParams.y,
+            color.rgb,
+            ceil((color.a - input.m_alphaThreshold) - DrawSrg::m_edgeParams.x));
+    }
+
+    if (DrawSrg::m_softParticleParams.w > 0.5f)
+    {
+        const float2 screenUv = input.m_position.xy / DrawSrg::m_screenSize.xy;
+        const float backgroundZ =
+            DrawSrg::m_depthTexture.Sample(DrawSrg::m_depthSampler, screenUv).r;
+        float2 zs = float2(
+            backgroundZ * DrawSrg::m_reconstruction1.x + DrawSrg::m_reconstruction1.y, input.m_meshZ);
+        float2 depth = (zs * DrawSrg::m_reconstruction2.w - DrawSrg::m_reconstruction2.y) /
+            (DrawSrg::m_reconstruction2.x - zs * DrawSrg::m_reconstruction2.z);
+        const float dir = sign(depth.x);
+        depth *= dir;
+        const float alphaFar = DrawSrg::m_softParticleParams.x > 0.0 ?
+            (depth.x - depth.y) / DrawSrg::m_softParticleParams.x : 1.0;
+        const float alphaNear = DrawSrg::m_softParticleParams.y > 0.0 ?
+            (depth.y - DrawSrg::m_softParticleParams.z) / DrawSrg::m_softParticleParams.y : 1.0;
+        color.a *= min(max(min(alphaFar, alphaNear), 0.0f), 1.0f);
+    }
+
+    output.m_color = color;
+    return output;
+}

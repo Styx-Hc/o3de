@@ -1,0 +1,18 @@
+{
+    "Type": "JsonSerialization",
+    "Version": 1,
+    "ClassName": "PassRequest",
+    "ClassData": {
+        "Name": "EffekseerBackgroundCopy",
+        "TemplateName": "EffekseerBackgroundCopyTemplate",
+        "Connections": [
+            {
+                "LocalSlot": "Input",
+                "AttachmentRef": {
+                    "Pass": "EffekseerPrepass",
+                    "Attachment": "ColorInputOutput"
+                }
+            }
+        ]
+    }
+}

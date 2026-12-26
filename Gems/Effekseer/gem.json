@@ -1,0 +1,39 @@
+{
+    "gem_name": "Effekseer",
+    "version": "1.0.0",
+    "display_name": "Effekseer",
+    "license": "Apache-2.0 Or MIT",
+    "license_url": "https://github.com/o3de/o3de/blob/development/LICENSE.txt",
+    "origin": "Contributors to the Open 3D Engine Project",
+    "origin_url": "https://github.com/o3de/o3de",
+    "type": "Code",
+    "summary": "Integrates the Effekseer particle effects runtime (pinned 1.80.7) with O3DE: an Atom RHI renderer backend shared by DirectX 12 and Vulkan, an asset pipeline for .efkefc effects with dependency tracking, an entity component and EBus, and Editor designer/preview tooling.",
+    "canonical_tags": [
+        "Gem"
+    ],
+    "user_tags": [
+        "Effekseer",
+        "Effects",
+        "Particles",
+        "VFX",
+        "Atom"
+    ],
+    "platforms": [
+        "Windows",
+        "Linux"
+    ],
+    "icon_path": "preview.png",
+    "requirements": "Requires the Atom gems (Atom_Bootstrap, Atom_RHI, Atom_RPI, Atom_Feature_Common) and the MiniAudio gem (sound nodes play through its shared ma_engine). The pinned Effekseer 1.80.7 runtime sources are vendored under 3rdParty/effekseer - see 3rdParty/effekseer/NOTICE.md. The bundled sample effects under Assets/Effekseer/Sample are provided under CC-0 - see Assets/Effekseer/Sample/readme.txt. The optional designer workflow needs a separately installed official Effekseer editor.",
+    "documentation_url": "https://effekseer.github.io/en/",
+    "dependencies": [
+        "Atom_Bootstrap",
+        "Atom_RHI",
+        "Atom_RPI",
+        "Atom_Feature_Common",
+        "CommonFeaturesAtom",
+        "MiniAudio"
+    ],
+    "repo_uri": "",
+    "compatible_engines": [],
+    "engine_api_dependencies": []
+}

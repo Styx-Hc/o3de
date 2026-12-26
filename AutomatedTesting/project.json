@@ -29,6 +29,7 @@
         "EMotionFX_Atom",
         "EditorModeFeedback",
         "EditorPythonBindings",
+        "Effekseer",
         "ExpressionEvaluation",
         "FastNoise",
         "Gestures",

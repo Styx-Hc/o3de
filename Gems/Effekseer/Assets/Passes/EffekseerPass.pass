@@ -1,0 +1,74 @@
+{
+    "Type": "JsonSerialization",
+    "Version": 1,
+    "ClassName": "PassAsset",
+    "ClassData": {
+        "PassTemplate": {
+            "Name": "EffekseerPassTemplate",
+            "PassClass": "EffekseerRasterPass",
+            "Slots": [
+                {
+                    "Name": "ColorInputOutput",
+                    "SlotType": "InputOutput",
+                    "ScopeAttachmentUsage": "RenderTarget"
+                },
+                {
+                    "Name": "DepthStencil",
+                    "SlotType": "Input",
+                    "ScopeAttachmentUsage": "DepthStencil"
+                },
+                {
+                    "Name": "DepthInput",
+                    "SlotType": "Input",
+                    "ShaderInputName": "m_depthTexture",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ScopeAttachmentStage": "FragmentShader",
+                    "ImageViewDesc": {
+                        "AspectFlags": [
+                            "Depth"
+                        ]
+                    }
+                },
+                {
+                    "Name": "EffekseerBackground",
+                    "SlotType": "Input",
+                    "ShaderInputName": "NoBind",
+                    "ScopeAttachmentUsage": "Shader"
+                }
+            ],
+            "ImageAttachments": [
+                {
+                    "Name": "EffekseerBackground",
+                    "Lifetime": "Imported",
+                    "FormatSource": {
+                        "Pass": "This",
+                        "Attachment": "ColorInputOutput"
+                    },
+                    "SizeSource": {
+                        "Source": {
+                            "Pass": "This",
+                            "Attachment": "ColorInputOutput"
+                        }
+                    },
+                    "ImageDescriptor": {
+                        "Format": "R16G16B16A16_FLOAT",
+                        "BindFlags": [
+                            "ShaderRead",
+                            "CopyWrite"
+                        ],
+                        "SharedQueueMask": "Graphics"
+                    }
+                }
+            ],
+            "PassData": {
+                "$type": "RasterPassData",
+                "DrawListTag": "effekseer",
+                "BindViewSrg": true,
+                "DrawListSortType": "KeyThenDepth",
+                "PassSrgShaderAsset": {
+                    "filePath": "Shaders/Effekseer/EffekseerParticle.shader"
+                }
+            }
+        }
+    }
+}

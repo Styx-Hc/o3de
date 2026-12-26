@@ -1,0 +1,87 @@
+/*
+ * Copyright (c) Contributors to the Open 3D Engine Project.
+ * For complete copyright and license terms please see the LICENSE at the root of this distribution.
+ *
+ * SPDX-License-Identifier: Apache-2.0 OR MIT
+ *
+ */
+
+
+#include <Atom/Features/SrgSemantics.azsli>
+
+ShaderResourceGroup DrawSrg : SRG_PerDraw
+{
+    row_major float4x4 m_worldToClip;
+    row_major float4x4 m_modelToWorld;
+
+    float4 m_uvRect;
+    float4 m_color;
+    float4 m_lightDirection;
+    float4 m_lightColor;
+    float4 m_lightAmbient;
+    float4 m_mode;
+
+    Texture2D m_texture;
+
+    Sampler m_sampler
+    {
+        MinFilter = Linear;
+        MagFilter = Linear;
+        MipFilter = Linear;
+        AddressU = Wrap;
+        AddressV = Wrap;
+        AddressW = Wrap;
+    };
+};
+
+struct VSInput
+{
+    float3 m_position : POSITION;
+    float3 m_normal : NORMAL;
+    float2 m_uv : TEXCOORD0;
+    float4 m_color : COLOR0;
+};
+
+struct VSOutput
+{
+    float4 m_position : SV_Position;
+    float3 m_normal : NORMAL;
+    float2 m_uv : TEXCOORD0;
+    float4 m_color : COLOR0;
+};
+
+VSOutput MainVS(VSInput input)
+{
+    VSOutput output;
+
+    output.m_position = mul(DrawSrg::m_worldToClip, float4(input.m_position, 1.0f));
+    output.m_normal = mul(DrawSrg::m_modelToWorld, float4(input.m_normal, 0.0f)).xyz;
+    output.m_uv = DrawSrg::m_uvRect.xy + input.m_uv * DrawSrg::m_uvRect.zw;
+    output.m_color = input.m_color * DrawSrg::m_color;
+
+    return output;
+}
+
+struct PSOutput
+{
+    float4 m_color : SV_Target0;
+};
+
+PSOutput MainPS(VSOutput input)
+{
+    PSOutput output;
+
+    float4 color = DrawSrg::m_texture.Sample(DrawSrg::m_sampler, input.m_uv) * input.m_color;
+
+    if (DrawSrg::m_mode.x > 0.5f)
+    {
+        const float3 normal = normalize(input.m_normal);
+        const float3 lightVector = normalize(DrawSrg::m_lightDirection.xyz);
+        const float3 shading = saturate(dot(normal, lightVector)) * DrawSrg::m_lightColor.rgb +
+            DrawSrg::m_lightAmbient.rgb;
+        color.rgb *= shading;
+    }
+
+    output.m_color = color;
+    return output;
+}

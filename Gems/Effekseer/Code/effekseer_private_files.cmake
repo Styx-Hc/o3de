@@ -1,0 +1,51 @@
+#
+# Copyright (c) Contributors to the Open 3D Engine Project.
+# For complete copyright and license terms please see the LICENSE at the root of this distribution.
+#
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+#
+
+set(FILES
+    Source/EffekseerInternal.h
+    Source/EffekseerEffectComponent.cpp
+    Source/EffekseerEffectComponent.h
+    Source/EffekseerModuleInterface.cpp
+    Source/EffekseerModuleInterface.h
+    Source/EffekseerSystemComponent.cpp
+    Source/EffekseerSystemComponent.h
+    Source/Physics/EffekseerEffectCollision.cpp
+    Source/Physics/EffekseerEffectCollision.h
+    Source/Physics/EffekseerPhysicsCollision.cpp
+    Source/Physics/EffekseerPhysicsCollision.h
+    Source/Rendering/EffekseerAtomRenderer.cpp
+    Source/Rendering/EffekseerAtomRenderer.h
+    Source/Rendering/EffekseerDepthReconstruction.h
+    Source/Rendering/EffekseerFeatureProcessor.cpp
+    Source/Rendering/EffekseerFeatureProcessor.h
+    Source/Rendering/EffekseerGpuParticles.cpp
+    Source/Rendering/EffekseerGpuParticles.h
+    Source/Rendering/EffekseerModelRenderer.cpp
+    Source/Rendering/EffekseerModelRenderer.h
+    Source/Rendering/EffekseerRasterPass.cpp
+    Source/Rendering/EffekseerRasterPass.h
+    Source/Runtime/EffekseerAtomCurveLoader.cpp
+    Source/Runtime/EffekseerAtomCurveLoader.h
+    Source/Runtime/EffekseerAtomMaterialLoader.cpp
+    Source/Runtime/EffekseerAtomMaterialLoader.h
+    Source/Runtime/EffekseerAtomModelLoader.cpp
+    Source/Runtime/EffekseerAtomModelLoader.h
+    Source/Runtime/EffekseerAtomSoundLoader.cpp
+    Source/Runtime/EffekseerAtomSoundLoader.h
+    Source/Runtime/EffekseerAtomTextureLoader.cpp
+    Source/Runtime/EffekseerAtomTextureLoader.h
+    Source/Runtime/EffekseerMiniAudioSound.cpp
+    Source/Runtime/EffekseerMiniAudioSound.h
+    Source/Runtime/EffekseerMiniAudioSoundPlayer.cpp
+    Source/Runtime/EffekseerMiniAudioSoundPlayer.h
+    Source/Runtime/EffekseerPlaybackTime.h
+    Source/Runtime/EffekseerSceneLighting.cpp
+    Source/Runtime/EffekseerSceneLighting.h
+    Source/Runtime/EffekseerTransformUtils.cpp
+    Source/Runtime/EffekseerTransformUtils.h
+)

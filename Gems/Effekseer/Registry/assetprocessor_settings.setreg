@@ -1,0 +1,18 @@
+{
+    "Amazon": {
+        "AssetProcessor": {
+            "Settings": {
+                "ScanFolder Effekseer/Assets": {
+                    "watch": "@GEMROOT:Effekseer@/Assets",
+                    "recursive": 1,
+                    "order": 151
+                },
+                "ScanFolder Effekseer/Registry": {
+                    "watch": "@GEMROOT:Effekseer@/Registry",
+                    "recursive": 1,
+                    "order": 152
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,173 @@
+/*
+ * Copyright (c) Contributors to the Open 3D Engine Project.
+ * For complete copyright and license terms please see the LICENSE at the root of this distribution.
+ *
+ * SPDX-License-Identifier: Apache-2.0 OR MIT
+ *
+ */
+
+#include <Atom/Features/SrgSemantics.azsli>
+#include "EffekseerGpuCommon.azsli"
+
+ShaderResourceGroup DrawSrg : SRG_PerDraw
+{
+    struct GpuRenderConstants
+    {
+        RenderConstants constants;
+        ParameterData paramData;
+        EmitterData emitter;
+    };
+    GpuRenderConstants m_constants;
+
+    StructuredBuffer<ParticleData> m_particles;
+    StructuredBuffer<TrailData> m_trails;
+
+    Texture2D<float4> m_colorTex;
+    Sampler m_colorSampler;
+    Texture2D<float4> m_normalTex;
+    Sampler m_normalSampler;
+}
+
+struct VSInput
+{
+    float3 Position : POSITION0;
+    float3 Normal : NORMAL0;
+    float3 Binormal : NORMAL1;
+    float3 Tangent : NORMAL2;
+    float2 UV : TEXCOORD0;
+    float2 UV2 : TEXCOORD1;
+    float4 Color : NORMAL3;
+    uint InstanceID : SV_InstanceID;
+    uint VertexID : SV_VertexID;
+};
+
+struct VSOutput
+{
+    float4 Position : SV_POSITION;
+    float2 UV : TEXCOORD0;
+    float2 UV2 : TEXCOORD1;
+    float4 Color : COLOR0;
+    float3 WorldN : TEXCOORD2;
+    float3 WorldB : TEXCOORD3;
+    float3 WorldT : TEXCOORD4;
+};
+
+void transformSprite(ParticleData particle, inout float3 position)
+{
+    position = mul(float4(position, 0.0f), particle.Transform);
+
+    if (DrawSrg::m_constants.paramData.ShapeData == 0) {
+        position = mul(float4(position, 0.0f), DrawSrg::m_constants.constants.BillboardMat);
+    }
+    else if (DrawSrg::m_constants.paramData.ShapeData == 1) {
+        float3 R, U, F;
+        U = normalize(UnpackNormalizedFloat3(particle.Direction));
+        F = DrawSrg::m_constants.constants.CameraFront;
+        R = normalize(cross(U, F));
+        F = normalize(cross(R, U));
+        position = mul(position, float3x3(R, U, F));
+    }
+    else if (DrawSrg::m_constants.paramData.ShapeData == 2) {
+        position = mul(float4(position, 0.0f), DrawSrg::m_constants.constants.YAxisFixedMat);
+    }
+
+    position = position + particle.Transform[3];
+}
+
+void transformModel(ParticleData particle, inout float3 position)
+{
+    if (DrawSrg::m_constants.constants.CoordinateReversed) {
+        position.z = -position.z;
+    }
+    position = mul(float4(position, 1.0f), particle.Transform).xyz;
+}
+
+void transformTrail(ParticleData particle, inout float3 position, inout float2 uv, uint instanceID, uint vertexID)
+{
+    uint updateCount = (particle.FlagBits >> 1) & 0xFF;
+    uint trailLength = min(DrawSrg::m_constants.paramData.ShapeData, updateCount);
+    float3 trailPosition;
+    float3 trailDirection;
+
+    uint segmentID = min(vertexID / 2, trailLength);
+    if (segmentID == 0) {
+        trailPosition = particle.Transform[3];
+        trailDirection = normalize(UnpackNormalizedFloat3(particle.Direction));
+    }
+    else {
+        uint trailID = DrawSrg::m_constants.emitter.TrailHead + instanceID * DrawSrg::m_constants.paramData.ShapeData;
+        trailID += (DrawSrg::m_constants.paramData.ShapeData + DrawSrg::m_constants.emitter.TrailPhase - segmentID + 1) % DrawSrg::m_constants.paramData.ShapeData;
+        TrailData trail = DrawSrg::m_trails[trailID];
+        trailPosition = trail.Position;
+        trailDirection = normalize(UnpackNormalizedFloat3(trail.Direction));
+        uv.y = float(segmentID) / float(trailLength);
+    }
+
+    float3 trailTangent = normalize(cross(DrawSrg::m_constants.constants.CameraFront, trailDirection));
+    position = trailTangent * position.x * DrawSrg::m_constants.paramData.ShapeSize;
+    position += trailPosition;
+}
+
+VSOutput MainVS(VSInput input)
+{
+    VSOutput output;
+
+    uint index = DrawSrg::m_constants.emitter.ParticleHead + input.InstanceID;
+    ParticleData particle = DrawSrg::m_particles[index];
+    if (particle.FlagBits & 0x01) {
+        float3 position = input.Position;
+        float2 uv = input.UV;
+        float2 uv2 = input.UV2;
+        float4 color = input.Color;
+
+        if (DrawSrg::m_constants.paramData.ShapeType == 0) {
+            transformSprite(particle, position);
+        } else if (DrawSrg::m_constants.paramData.ShapeType == 1) {
+            transformModel(particle, position);
+        } else if (DrawSrg::m_constants.paramData.ShapeType == 2) {
+            transformTrail(particle, position, uv, input.InstanceID, input.VertexID);
+        }
+
+        color *= UnpackColor(particle.Color);
+        color.rgb *= DrawSrg::m_constants.paramData.Emissive;
+
+        output.Position = mul(DrawSrg::m_constants.constants.ProjMat, mul(DrawSrg::m_constants.constants.CameraMat, float4(position, 1.0f)));
+        output.UV = uv;
+        output.UV2 = uv2;
+        output.Color = color;
+
+        if (DrawSrg::m_constants.paramData.MaterialType == 1) {
+            output.WorldN = mul(float4(input.Normal, 0.0f), particle.Transform).xyz;
+            output.WorldB = mul(float4(input.Binormal, 0.0f), particle.Transform).xyz;
+            output.WorldT = mul(float4(input.Tangent, 0.0f), particle.Transform).xyz;
+        }
+    }
+    else {
+        output.Position = float4(0.0f, 0.0f, 0.0f, 0.0f);
+        output.UV = float2(0.0f, 0.0f);
+        output.UV2 = float2(0.0f, 0.0f);
+        output.Color = float4(0.0f, 0.0f, 0.0f, 0.0f);
+
+        if (DrawSrg::m_constants.paramData.MaterialType == 1) {
+            output.WorldN = float3(0.0f, 0.0f, 0.0f);
+            output.WorldB = float3(0.0f, 0.0f, 0.0f);
+            output.WorldT = float3(0.0f, 0.0f, 0.0f);
+        }
+    }
+
+    return output;
+}
+
+float4 MainPS(VSOutput input) : SV_Target
+{
+    float4 color = input.Color * DrawSrg::m_colorTex.Sample(DrawSrg::m_colorSampler, input.UV);
+
+    if (DrawSrg::m_constants.paramData.MaterialType == 1) {
+        float3 texNormal = DrawSrg::m_normalTex.Sample(DrawSrg::m_normalSampler, input.UV).xyz * 2.0f - 1.0f;
+        float3 normal = normalize(mul(texNormal, float3x3(input.WorldT, input.WorldB, input.WorldN)));
+        float diffuse = max(dot(DrawSrg::m_constants.constants.LightDir, normal), 0.0);
+        color.xyz *= DrawSrg::m_constants.constants.LightColor.xyz * diffuse + DrawSrg::m_constants.constants.LightAmbient.xyz;
+    }
+
+    return color;
+}
