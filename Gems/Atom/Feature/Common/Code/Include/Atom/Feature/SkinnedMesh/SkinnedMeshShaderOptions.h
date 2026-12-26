@@ -25,6 +25,12 @@ namespace AZ
         {
             SkinningMethod m_skinningMethod = SkinningMethod::LinearSkinning;
             bool m_applyMorphTargets = false;
+            // When true, the shader swaps each 16-bit index pair after unpacking. The EMotionFX
+            // integration remaps blend indices into packed u32s with the first index in the high
+            // bits, matching the shader's unpacking, so it must stay false. Importers that feed the
+            // raw 16-bit mesh-builder buffer (first index in the low bits), e.g. OzzAnimation,
+            // enable this explicitly.
+            bool m_useModelJointIndices = false;
         };
     }
 }

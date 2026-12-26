@@ -25,7 +25,7 @@ bool        prefix##m_flipNormalX;       \
 bool        prefix##m_flipNormalY;
 
 #define COMMON_OPTIONS_NORMAL(prefix) \
-option bool prefix##o_normal_useTexture; 
+option bool prefix##o_normal_useTexture = false;
 
 //! Samples the normal map and returns the XY values of the normal. 
 //! (Z must be reconstructed assuming length=1; this is handled by the various utility functions that take float2 in TangentSpace.azsli).

@@ -28,6 +28,9 @@ namespace AZ
             m_applyMorphTargetOptionIndex = layout->FindShaderOptionIndex(AZ::Name("o_applyMorphTargets"));
             m_applyMorphTargetFalseValue = layout->FindValue(m_applyMorphTargetOptionIndex, AZ::Name("false"));
             m_applyMorphTargetTrueValue = layout->FindValue(m_applyMorphTargetOptionIndex, AZ::Name("true"));
+            m_useModelJointIndicesOptionIndex = layout->FindShaderOptionIndex(AZ::Name("o_useModelJointIndices"));
+            m_useModelJointIndicesFalseValue = layout->FindValue(m_useModelJointIndicesOptionIndex, AZ::Name("false"));
+            m_useModelJointIndicesTrueValue = layout->FindValue(m_useModelJointIndicesOptionIndex, AZ::Name("true"));
 
             SkinnedMeshShaderOptionNotificationBus::Event(this, &SkinnedMeshShaderOptionNotificationBus::Events::OnShaderReinitialized, this);
         }
@@ -63,6 +66,9 @@ namespace AZ
             }
 
             shaderOptionGroup.SetUnspecifiedToDefaultValues();
+            shaderOptionGroup.SetValue(
+                m_useModelJointIndicesOptionIndex,
+                shaderOptions.m_useModelJointIndices ? m_useModelJointIndicesTrueValue : m_useModelJointIndicesFalseValue);
 
             return shaderOptionGroup;
         }

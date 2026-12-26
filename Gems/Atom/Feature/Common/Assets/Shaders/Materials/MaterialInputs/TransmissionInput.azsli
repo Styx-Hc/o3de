@@ -8,7 +8,7 @@
 
 #pragma once
 
-option bool o_transmission_useTexture;
+option bool o_transmission_useTexture = false;
 
 real4 GeTransmissionInput(Texture2D map, sampler mapSampler, float2 uv, real4 transmissionTintThickness, float4 uvDxDy = float4(0.0, 0.0, 0.0, 0.0), bool customDerivatives = false)
 {

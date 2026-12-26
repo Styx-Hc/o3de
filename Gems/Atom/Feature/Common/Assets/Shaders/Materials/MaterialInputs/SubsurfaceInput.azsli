@@ -8,7 +8,7 @@
 
 #pragma once
 
-option bool o_subsurfaceScattering_useTexture;
+option bool o_subsurfaceScattering_useTexture = false;
 
 real GetSubsurfaceInput(Texture2D map, sampler mapSampler, float2 uv, real surfaceScatteringFactor, float4 uvDxDy = float4(0.0, 0.0, 0.0, 0.0), bool customDerivatives = false)
 {

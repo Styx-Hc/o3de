@@ -142,8 +142,9 @@ void ApplyDecal(uint currDecalIndex, inout Surface surface)
 
         // A fully metallic surface has albedo lerped to black, so it only shows decal color through
         // specularF0. Blend that too, scaled by how metallic the surface is. Read through
-        // GetMetallic() -- not every Surface type has a metallic member (hair is dielectric).
-        surface.specularF0 = lerp(surface.specularF0, real3(blendedBaseColor.rgb), albedoOpacity * surface.GetMetallic());
+        // GetMetallic() -- not every Surface type has a metallic member (hair is dielectric), and
+        // not every Surface type stores specularF0 as a real3 (skin is dielectric, so it's scalar).
+        surface.SetSpecularF0(lerp(surface.GetSpecularF0(), real3(blendedBaseColor.rgb), albedoOpacity * surface.GetMetallic()));
 
         const real normalOpacity = real(baseMap.a) * real(decal.m_normalMapOpacity) * decalAttenuation;
         const real3 normalMapWS = GetWorldSpaceNormal(real2(normalMap), decalRot[2], decalRot[0], decalRot[1], 1.0);

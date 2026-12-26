@@ -56,6 +56,9 @@ namespace AZ
             RPI::ShaderOptionIndex m_applyMorphTargetOptionIndex;
             RPI::ShaderOptionValue m_applyMorphTargetFalseValue;
             RPI::ShaderOptionValue m_applyMorphTargetTrueValue;
+            RPI::ShaderOptionIndex m_useModelJointIndicesOptionIndex;
+            RPI::ShaderOptionValue m_useModelJointIndicesFalseValue;
+            RPI::ShaderOptionValue m_useModelJointIndicesTrueValue;
         };
     } // namespace Render
 } // namespace AZ

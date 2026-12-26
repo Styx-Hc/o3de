@@ -41,14 +41,15 @@ function PropertyValueTest:OnActivate()
     self.colors = {}
     self.lerpDirs = {}
 
+    local textureDir = "materials" .. "/" .. "presets" .. "/" .. "macbeth"
     self.textures = 
     {
-        "materials/presets/macbeth/05_blue_flower_srgb.tif.streamingimage",
-        "materials/presets/macbeth/06_bluish_green_srgb.tif.streamingimage",
-        "materials/presets/macbeth/09_moderate_red_srgb.tif.streamingimage",
-        "materials/presets/macbeth/11_yellow_green_srgb.tif.streamingimage",
-        "materials/presets/macbeth/12_orange_yellow_srgb.tif.streamingimage",
-        "materials/presets/macbeth/17_magenta_srgb.tif.streamingimage"
+        textureDir .. "/" .. "05_blue_flower_srgb.tif.streamingimage",
+        textureDir .. "/" .. "06_bluish_green_srgb.tif.streamingimage",
+        textureDir .. "/" .. "09_moderate_red_srgb.tif.streamingimage",
+        textureDir .. "/" .. "11_yellow_green_srgb.tif.streamingimage",
+        textureDir .. "/" .. "12_orange_yellow_srgb.tif.streamingimage",
+        textureDir .. "/" .. "17_magenta_srgb.tif.streamingimage"
     } 
 
     self.tickBusHandler = TickBus.Connect(self);

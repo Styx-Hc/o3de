@@ -30,13 +30,13 @@ local OutputProfileData =
     active = false,
 };
 
-local FrameTimeRecordingActiveRegistryKey <const> = "/O3DE/Performance/FrameTimeRecording/Activate"
-local FrameDelayCountRegistryKey <const> = "/O3DE/Performance/FrameTimeRecording/DelayCount"
-local FrameCaptureCountRegistryKey <const> = "/O3DE/Performance/FrameTimeRecording/CaptureCount"
-local ProfileNameRegistryKey <const> = "/O3DE/Performance/FrameTimeRecording/ProfileName"
-local QuitOnCompleteRegistryKey <const> = "/O3DE/Performance/FrameTimeRecording/QuitOnComplete"
-local SourceProjectUserPathRegistryKey <const> = "/O3DE/Runtime/FilePaths/SourceProjectUserPath"
-local ConsoleCommandQuitRegistryKey <const> = "/Amazon/AzCore/Runtime/ConsoleCommands/quit"
+local FrameTimeRecordingActiveRegistryKey <const> = [[/O3DE/Performance/FrameTimeRecording/Activate]]
+local FrameDelayCountRegistryKey <const> = [[/O3DE/Performance/FrameTimeRecording/DelayCount]]
+local FrameCaptureCountRegistryKey <const> = [[/O3DE/Performance/FrameTimeRecording/CaptureCount]]
+local ProfileNameRegistryKey <const> = [[/O3DE/Performance/FrameTimeRecording/ProfileName]]
+local QuitOnCompleteRegistryKey <const> = [[/O3DE/Performance/FrameTimeRecording/QuitOnComplete]]
+local SourceProjectUserPathRegistryKey <const> = [[/O3DE/Runtime/FilePaths/SourceProjectUserPath]]
+local ConsoleCommandQuitRegistryKey <const> = [[/Amazon/AzCore/Runtime/ConsoleCommands/quit]]
 
 function OutputProfileData:TryDisconnect()
     self.profileCaptureNotificationHandler:Disconnect()
@@ -72,7 +72,7 @@ function OutputProfileData:OnActivate()
         end
 
         -- get path to user folder
-        local pathToUserFolder = "InvalidPath/"
+        local pathToUserFolder = [[InvalidPath/]]
         local settingsRegistryResult =  g_SettingsRegistry:GetString(SourceProjectUserPathRegistryKey)
         if (settingsRegistryResult:has_value()) then
             pathToUserFolder = settingsRegistryResult:value()
@@ -91,7 +91,7 @@ function OutputProfileData:OnActivate()
         self.profileName = profileNameValue:value_or(self.Properties.ProfileName)
 
         -- generate final output path string
-        self.outputFolder = tostring(pathToUserFolder) .. "/Scripts/PerformanceBenchmarks/" .. tostring(self.profileName)
+        self.outputFolder = tostring(pathToUserFolder) .. [[/Scripts/PerformanceBenchmarks/]] .. tostring(self.profileName)
 
         -- register for ebus callbacks
         self.tickHandler = TickBus.Connect(self)
@@ -99,7 +99,7 @@ function OutputProfileData:OnActivate()
 
         -- output test metadata
         ProfilingCaptureRequestBus.Broadcast.CaptureBenchmarkMetadata(
-            self.profileName, tostring(self.outputFolder) .. "/benchmark_metadata.json")
+            self.profileName, tostring(self.outputFolder) .. [[/benchmark_metadata.json]])
     end
 end
 

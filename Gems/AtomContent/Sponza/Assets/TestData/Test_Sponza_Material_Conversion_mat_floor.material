@@ -2,7 +2,7 @@
     "description": "",
     "materialType": "Materials/Types/StandardPBR.materialtype",
     "parentMaterial": "",
-    "materialTypeVersion": 3,
+    "materialTypeVersion": 5,
     "properties": {
         "baseColor": {
             "color": [
@@ -23,12 +23,13 @@
             "applySpecularAA": true
         },
         "irradiance": {
-            "color": [
+            "manualColor": [
                 1.0,
                 0.9404135346412659,
                 0.8688944578170776,
                 1.0
-            ]
+            ],
+            "irradianceColorSource": "Manual"
         },
         "normal": {
             "textureMap": "Textures/floor_1k_normal.png"

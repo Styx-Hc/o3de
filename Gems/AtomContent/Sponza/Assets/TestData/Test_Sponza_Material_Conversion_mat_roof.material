@@ -2,7 +2,7 @@
     "description": "",
     "materialType": "Materials/Types/StandardPBR.materialtype",
     "parentMaterial": "",
-    "materialTypeVersion": 3,
+    "materialTypeVersion": 5,
     "properties": {
         "baseColor": {
             "color": [
@@ -39,6 +39,9 @@
         },
         "roughness": {
             "textureMap": "Textures/roof_1k_roughness.png"
+        },
+        "irradiance": {
+            "irradianceColorSource": "Manual"
         }
     }
 }

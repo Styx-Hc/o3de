@@ -2,7 +2,7 @@
     "description": "",
     "materialType": "Materials/Types/StandardPBR.materialtype",
     "parentMaterial": "",
-    "materialTypeVersion": 3,
+    "materialTypeVersion": 5,
     "properties": {
         "baseColor": {
             "color": [
@@ -21,12 +21,13 @@
             ]
         },
         "irradiance": {
-            "color": [
+            "manualColor": [
                 0.0,
                 0.0,
                 0.0,
                 1.0
-            ]
+            ],
+            "irradianceColorSource": "Manual"
         },
         "opacity": {
             "factor": 1.0

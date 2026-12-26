@@ -14,7 +14,7 @@
 
 #if ENABLE_SPECULARAA
 
-option bool o_applySpecularAA;
+option bool o_applySpecularAA = false;
 
 // Specular Anti-Aliasing technique from this paper:
 // http://www.jp.square-enix.com/tech/library/pdf/ImprovedGeometricSpecularAA.pdf

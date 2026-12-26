@@ -25,7 +25,7 @@ uint      prefix##m_baseColorMapUvIndex; \
 Texture2D prefix##m_baseColorMap;
 
 #define COMMON_OPTIONS_BASE_COLOR(prefix) \
-option bool prefix##o_baseColor_useTexture; \
+option bool prefix##o_baseColor_useTexture = false; \
 option TextureBlendMode prefix##o_baseColorTextureBlendMode = TextureBlendMode::Multiply;
 
 real3 GetBaseColorInput(Texture2D map, sampler mapSampler, float2 uv, real3 baseColor, bool useTexture, float4 uvDxDy = float4(0.0, 0.0, 0.0, 0.0), bool customDerivatives = false)

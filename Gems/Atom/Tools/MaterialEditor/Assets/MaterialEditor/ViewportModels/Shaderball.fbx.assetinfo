@@ -71,6 +71,10 @@
                 "rules": [
                     {
                         "$type": "MaterialRule"
+                    },
+                    {
+                        "$type": "StaticMeshAdvancedRule",
+                        "mergeMeshes": false
                     }
                 ]
             },

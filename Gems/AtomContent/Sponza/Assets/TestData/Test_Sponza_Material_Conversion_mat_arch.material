@@ -2,7 +2,7 @@
     "description": "",
     "materialType": "Materials/Types/StandardPBR.materialtype",
     "parentMaterial": "",
-    "materialTypeVersion": 3,
+    "materialTypeVersion": 5,
     "properties": {
         "baseColor": {
             "color": [
@@ -17,15 +17,13 @@
             "applySpecularAA": true
         },
         "irradiance": {
-            "color": [
+            "manualColor": [
                 1.0,
                 0.885053813457489,
                 0.801281750202179,
                 1.0
-            ]
-        },
-        "metallic": {
-            "textureMap": "Textures/arch_1k_metallic.png"
+            ],
+            "irradianceColorSource": "Manual"
         },
         "normal": {
             "textureMap": "Textures/arch_1k_normal.jpg"

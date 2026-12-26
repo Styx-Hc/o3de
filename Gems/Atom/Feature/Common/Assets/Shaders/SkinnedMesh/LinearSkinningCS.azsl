@@ -13,6 +13,7 @@
 
 option enum class SkinningMethod { LinearSkinning, DualQuaternion, NoSkinning } o_skinningMethod = SkinningMethod::LinearSkinning;
 option bool o_applyMorphTargets = false;
+option bool o_useModelJointIndices = false;
 
 float3 ReadFloat3FromFloatBuffer(Buffer<float> buffer, uint index)
 {
@@ -99,11 +100,15 @@ void GetInfluences(in uint weightStartOffsetForVertex, in uint jointIdStartOffse
     weights.y = InstanceSrg::m_sourceBlendWeights[weightStartOffsetForVertex + influenceIndex + 1];
 
     // Two indices, 16-bits each, stored in a 32-bit uint
-    uint rawIndex = InstanceSrg::m_sourceBlendIndices.Load(jointIdStartOffsetForVertex + influenceIndex);
+    uint rawIndex = InstanceSrg::m_sourceBlendIndices.Load(jointIdStartOffsetForVertex + influenceIndex * 2);
         
     // The first index in each 32-bit pair is in the most significant bits in the buffer
     jointIds.x = rawIndex >> 16 & 0x0000FFFF;
     jointIds.y = rawIndex & 0x0000FFFF;
+    if (o_useModelJointIndices)
+    {
+        jointIds = jointIds.yx;
+    }
 }
 
 void SkinVertexLinear(uint vertexIndex, inout float3 position, inout float3 normal, inout float4 tangent, inout float3 bitangent)

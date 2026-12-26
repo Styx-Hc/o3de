@@ -1383,6 +1383,12 @@ namespace AZ
 
             for (size_t modelLodIndex = 0; modelLodIndex < m_model->GetLodCount(); modelLodIndex++)
             {
+                if (m_meshInfoIndicesByLod.size() <= modelLodIndex)
+                {
+                    // The model's per-LOD mesh info entries haven't been initialized for this LOD yet
+                    // (Init()/UpdateMeshInfo() will size them on the next processor tick). Nothing to update.
+                    continue;
+                }
                 RPI::ModelLod& modelLod = *m_model->GetLods()[modelLodIndex];
                 const size_t meshCount = modelLod.GetMeshes().size();
                 MeshInfoManager& meshInfoManager = meshFeatureProcessor->GetMeshInfoManager();

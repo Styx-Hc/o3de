@@ -70,6 +70,7 @@ class SurfaceData_Skin
                                                             // Search the code for 'GetDefaultNormal' to see how/where this is applied
     real3 GetVertexNormal() { return vertexNormal; }        // Returns the interpolated vertex normal
     real3 GetSpecularF0() { return specularF0.xxx; }
+    void SetSpecularF0(real3 newSpecularF0) { specularF0 = newSpecularF0.x; }
     real GetMetallic() { return metallic; }
 };
 

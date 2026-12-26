@@ -47,6 +47,7 @@ class SurfaceData_BasePBR
     real3 GetDefaultNormal() { return normal; }
     real3 GetVertexNormal() { return vertexNormal; }
     real3 GetSpecularF0() { return specularF0; }
+    void SetSpecularF0(real3 newSpecularF0) { specularF0 = newSpecularF0; }
     real GetMetallic() { return metallic; }
 };
 

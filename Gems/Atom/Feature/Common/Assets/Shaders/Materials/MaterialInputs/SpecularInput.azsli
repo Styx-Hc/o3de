@@ -20,7 +20,7 @@ Texture2D   prefix##m_specularF0Map;          \
 uint        prefix##m_specularF0MapUvIndex;
 
 #define COMMON_OPTIONS_SPECULAR_F0(prefix) \
-option bool prefix##o_specularF0_useTexture; 
+option bool prefix##o_specularF0_useTexture = false;
 
 real GetSpecularInput(Texture2D map, sampler mapSampler, float2 uv, real specularFactor, bool useTexture, float4 uvDxDy = float4(0.0, 0.0, 0.0, 0.0), bool customDerivatives = false)
 {

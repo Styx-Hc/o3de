@@ -12,10 +12,6 @@
                 "$type": "EditorEntityIconComponent",
                 "Id": 12303631836799763574
             },
-            "Component_[13884330903538620487]": {
-                "$type": "SelectionComponent",
-                "Id": 13884330903538620487
-            },
             "Component_[14017626015546393905]": {
                 "$type": "EditorInspectorComponent",
                 "Id": 14017626015546393905
@@ -58,10 +54,6 @@
             "Id": "Entity_[1220355829629]",
             "Name": "GiTestProbe",
             "Components": {
-                "Component_[12581383605035992405]": {
-                    "$type": "SelectionComponent",
-                    "Id": 12581383605035992405
-                },
                 "Component_[14182862666898786767]": {
                     "$type": "AZ::Render::EditorReflectionProbeComponent",
                     "Id": 14182862666898786767,
@@ -248,10 +240,6 @@
                     },
                     "Cached World Transform Parent": "Entity_[1250420600701]"
                 },
-                "Component_[18387556550380114975]": {
-                    "$type": "SelectionComponent",
-                    "Id": 18387556550380114975
-                },
                 "Component_[2654521436129313160]": {
                     "$type": "EditorVisibilityComponent",
                     "Id": 2654521436129313160
@@ -293,10 +281,6 @@
                             }
                         }
                     }
-                },
-                "Component_[11980494120202836095]": {
-                    "$type": "SelectionComponent",
-                    "Id": 11980494120202836095
                 },
                 "Component_[1428633914413949476]": {
                     "$type": "EditorLockComponent",
@@ -437,10 +421,6 @@
                         }
                     }
                 },
-                "Component_[8056625192494070973]": {
-                    "$type": "SelectionComponent",
-                    "Id": 8056625192494070973
-                },
                 "Component_[8550141614185782969]": {
                     "$type": "EditorEntityIconComponent",
                     "Id": 8550141614185782969
@@ -456,10 +436,6 @@
             "Id": "Entity_[1237535698813]",
             "Name": "Sun",
             "Components": {
-                "Component_[10440557478882592717]": {
-                    "$type": "SelectionComponent",
-                    "Id": 10440557478882592717
-                },
                 "Component_[13620450453324765907]": {
                     "$type": "EditorLockComponent",
                     "Id": 13620450453324765907
@@ -541,10 +517,6 @@
             "Id": "Entity_[1241830666109]",
             "Name": "Ground",
             "Components": {
-                "Component_[11701138785793981042]": {
-                    "$type": "SelectionComponent",
-                    "Id": 11701138785793981042
-                },
                 "Component_[12260880513256986252]": {
                     "$type": "EditorEntityIconComponent",
                     "Id": 12260880513256986252
@@ -642,10 +614,6 @@
                 "Component_[11443347433215807130]": {
                     "$type": "EditorEntityIconComponent",
                     "Id": 11443347433215807130
-                },
-                "Component_[11779275529534764488]": {
-                    "$type": "SelectionComponent",
-                    "Id": 11779275529534764488
                 },
                 "Component_[14249419413039427459]": {
                     "$type": "EditorInspectorComponent",
@@ -1178,10 +1146,6 @@
                 "Component_[2587501640342227295]": {
                     "$type": "EditorDisabledCompositionComponent",
                     "Id": 2587501640342227295
-                },
-                "Component_[4820742733748380832]": {
-                    "$type": "SelectionComponent",
-                    "Id": 4820742733748380832
                 },
                 "Component_[5027382790057670521]": {
                     "$type": "EditorLockComponent",

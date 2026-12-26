@@ -24,7 +24,7 @@ Texture2D   prefix##m_roughnessMap;         \
 uint        prefix##m_roughnessMapUvIndex;
 
 #define COMMON_OPTIONS_ROUGHNESS(prefix) \
-option bool prefix##o_roughness_useTexture; 
+option bool prefix##o_roughness_useTexture = false;
 
 real GetRoughnessInput(Texture2D map, sampler mapSampler, float2 uv, real factor, real roughnessLowerBound, real roughnessUpperBound, bool useTexture, float4 uvDxDy = float4(0.0, 0.0, 0.0, 0.0), bool customDerivatives = false)
 {
