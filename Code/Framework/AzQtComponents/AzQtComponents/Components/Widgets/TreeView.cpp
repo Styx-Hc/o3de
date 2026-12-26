@@ -12,6 +12,12 @@
 #include <QEvent>
 #include <QSettings>
 #include <QPainter>
+#include <QCursor>
+#include <QTimer>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 #include <AzCore/std/algorithm.h>
 
@@ -297,6 +303,26 @@ namespace AzQtComponents
             {
                 defDropAction = Qt::CopyAction;
             }
+
+#ifdef Q_OS_WIN
+            // Windows' OLE drag-drop (DoDragDrop) can crash inside combase!PropVariantClear
+            QTimer dragGuard;
+            QObject::connect(&dragGuard, &QTimer::timeout, drag, [drag]() {
+                const QPoint globalPos = QCursor::pos();
+                const POINT pt{ globalPos.x(), globalPos.y() };
+                const HWND hwnd = WindowFromPoint(pt);
+                DWORD processId = 0;
+                if (hwnd)
+                {
+                    GetWindowThreadProcessId(hwnd, &processId);
+                }
+                if (!hwnd || processId != GetCurrentProcessId())
+                {
+                    drag->cancel();
+                }
+            });
+            dragGuard.start(10);
+#endif
 
             drag->exec(supportedActions, defDropAction);
         }

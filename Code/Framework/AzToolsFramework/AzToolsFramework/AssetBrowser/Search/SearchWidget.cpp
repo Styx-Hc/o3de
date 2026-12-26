@@ -39,14 +39,11 @@ namespace AzToolsFramework
                 {
                     if (group == "Slice")
                     {
-                        bool isPrefabSystemEnabled = false;
-                        AzFramework::ApplicationRequests::Bus::BroadcastResult(
-                            isPrefabSystemEnabled, &AzFramework::ApplicationRequests::IsPrefabSystemEnabled);
-
-                        if (isPrefabSystemEnabled)
-                        {
-                            continue;
-                        }
+                        // Slices are deprecated; the editor only supports prefabs for level editing,
+                        // so the "Slice" asset group is never offered. (Querying
+                        // ApplicationRequests::IsPrefabSystemEnabled here would trip its
+                        // deprecation warning - it always returns true.)
+                        continue;
                     }
 
                     if (group != "Hidden")
