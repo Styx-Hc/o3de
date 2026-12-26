@@ -6,9 +6,9 @@
  *
  */
 
-#include <AzCore/UnitTest/TestTypes.h>
-#include <AzFramework/Components/NativeUISystemComponent.h>
+#include <AzCore/Console/Console.h>
 #include <AzFramework/Windowing/NativeWindow.h>
+#include <Tests/NativeWindowTestFixtures.h>
 
 using namespace AZ;
 using namespace AzFramework;
@@ -16,49 +16,14 @@ using namespace AzFramework;
 namespace UnitTest
 {
 
-    class NativeWindowTest : public LeakDetectionFixture
+    TEST_F(NativeWindowTest, VsyncIntervalNeverReplicatesBetweenPlayers)
     {
-    public:
-        NativeWindowTest()
-            : LeakDetectionFixture()
-        {
-            m_nativeUiComponent = AZStd::make_unique<AzFramework::NativeUISystemComponent>();
-        }
-    private:
-        AZStd::unique_ptr<AzFramework::NativeUISystemComponent> m_nativeUiComponent;
-    };
-
-    class NativeWindowListener
-        : public WindowNotificationBus::Handler
-    {
-    public:
-        NativeWindowListener(NativeWindowHandle windowHandle)
-            : m_windowHandle(windowHandle)
-        {
-            AzFramework::WindowNotificationBus::Handler::BusConnect(m_windowHandle);
-        }
-
-        ~NativeWindowListener() override
-        {
-            AzFramework::WindowNotificationBus::Handler::BusDisconnect(m_windowHandle);
-        }
-
-        // WindowNotificationBus::Handler overrides...
-        void OnWindowResized(uint32_t width, uint32_t height) override
-        {
-            AZ_UNUSED(width);
-            AZ_UNUSED(height);
-            m_wasOnWindowResizedReceived = true;
-        }
-        void OnWindowClosed() override
-        {
-            m_wasOnWindowClosedReceived = true;
-        }
-
-        NativeWindowHandle m_windowHandle = nullptr;
-        bool m_wasOnWindowResizedReceived = false;
-        bool m_wasOnWindowClosedReceived = false;
-    };
+        AZ::Console console;
+        console.LinkDeferredFunctors(AZ::ConsoleFunctorBase::GetDeferredHead());
+        const AZ::ConsoleFunctorBase* command = console.FindCommand("vsync_interval");
+        ASSERT_NE(command, nullptr);
+        EXPECT_NE(command->GetFlags() & AZ::ConsoleFunctorFlags::DontReplicate, AZ::ConsoleFunctorFlags::Null);
+    }
 
     // Test that a window can be created and will start in the non-active state
 #if AZ_TRAIT_DISABLE_FAILED_NATIVE_WINDOWS_TESTS

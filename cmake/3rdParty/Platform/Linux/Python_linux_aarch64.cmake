@@ -9,21 +9,21 @@
 # Setup the Python global variables and download and associate python to the correct package
 
 # Python package info
-ly_set(LY_PYTHON_VERSION 3.10.13)
-ly_set(LY_PYTHON_VERSION_MAJOR_MINOR 3.10)
-ly_set(LY_PYTHON_PACKAGE_NAME python-3.10.13-rev2-linux-aarch64)
-ly_set(LY_PYTHON_PACKAGE_HASH 30bc2731e2ac54d8e22d36ab15e30b77aefe2dce146ef92d6f20adc0a9c5b14e)
+ly_set(LY_PYTHON_VERSION 3.15.3)
+ly_set(LY_PYTHON_VERSION_MAJOR_MINOR 3.15)
+ly_set(LY_PYTHON_PACKAGE_NAME python-3.15.3-rev1-linux-a64)
+ly_set(LY_PYTHON_PACKAGE_HASH c270b1846ac17c3672659fd47b22bf013ce7bb85177b1ea03a0395e7ebf62a09)
 
 # Python package relative paths
 ly_set(LY_PYTHON_BIN_PATH "python/bin")
 ly_set(LY_PYTHON_LIB_PATH "python/lib")
 ly_set(LY_PYTHON_EXECUTABLE "python")
-ly_set(LY_PYTHON_SHARED_LIB "libpython3.10.so.1.0")
+ly_set(LY_PYTHON_SHARED_LIB "libpython3.15.so.1.0")
 
 # Python venv relative paths
 ly_set(LY_PYTHON_VENV_BIN_PATH "bin")
 ly_set(LY_PYTHON_VENV_LIB_PATH "lib")
-ly_set(LY_PYTHON_VENV_SITE_PACKAGES "${LY_PYTHON_VENV_LIB_PATH}/python3.10/site-packages")
+ly_set(LY_PYTHON_VENV_SITE_PACKAGES "${LY_PYTHON_VENV_LIB_PATH}/python3.15/site-packages")
 ly_set(LY_PYTHON_VENV_PYTHON "${LY_PYTHON_VENV_BIN_PATH}/python")
 
 function(ly_post_python_venv_install venv_path)

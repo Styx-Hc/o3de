@@ -7,10 +7,46 @@
  */
 
 #include <AzCore/Console/LoggerSystemComponent.h>
+#include <AzCore/Debug/LogTag.h>
 #include <AzCore/Serialization/SerializeContext.h>
+#include <AzCore/std/allocator_stateless.h>
+#include <AzCore/std/parallel/containers/concurrent_unordered_map.h>
 
 namespace AZ
 {
+    namespace
+    {
+        // Call sites can register before a logger or the engine allocators exist.
+        using TagName = AZStd::basic_string<char, AZStd::char_traits<char>, AZStd::stateless_allocator>;
+        using TagCatalog = AZStd::concurrent_unordered_map<
+            HashValue32, TagName, 8, AZStd::hash<HashValue32>, AZStd::equal_to<HashValue32>, AZStd::stateless_allocator>;
+
+        TagCatalog& GetTagCatalog()
+        {
+            static TagCatalog catalog;
+            return catalog;
+        }
+
+        void RecordTag(HashValue32 hashValue, const char* name)
+        {
+            GetTagCatalog().insert({ hashValue, TagName(name) });
+        }
+    } // namespace
+
+    HashValue32 ILogger::RegisterTagName(const char* tagName)
+    {
+        const HashValue32 hash = TypeHash32(tagName);
+        if (auto* logger = Interface<ILogger>::Get())
+        {
+            logger->RegisterTag(hash, tagName);
+        }
+        else
+        {
+            RecordTag(hash, tagName);
+        }
+        return hash;
+    }
+
     const char* GetEnumString(LogLevel logLevel)
     {
         switch (logLevel)
@@ -118,11 +154,19 @@ namespace AZ
 
     void LoggerSystemComponent::LogInternalV(LogLevel level, const char* format, const char* file, const char* function, int32_t line, va_list args)
     {
+        LogTaggedInternalV(nullptr, level, format, file, function, line, args);
+    }
+
+    void LoggerSystemComponent::LogTaggedInternalV(
+        const char* tag, LogLevel level, const char* format, const char* file, const char* function, int32_t line, va_list args)
+    {
         constexpr AZStd::size_t MaxLogBufferSize = 1000;
         auto buffer = AZStd::fixed_string<MaxLogBufferSize>::format_arg(format, args);
+        ScopedValue<const char*> current(&Debug::LogTagInternal::s_handlerTag, tag, Debug::LogTagInternal::s_handlerTag);
         m_logEvent.Signal(level, buffer.c_str(), file, function, line);
         buffer += '\n';
 
+        ScopedValue<const char*> forwardTag(&Debug::LogTagInternal::s_traceTag, tag, Debug::LogTagInternal::s_traceTag);
         // use %s to avoid potential format security issues
         switch (level)
         {
@@ -136,6 +180,38 @@ namespace AZ
             AZ::Debug::Trace::Instance().Printf(Debug::Trace::GetDefaultSystemWindow(), "%s", buffer.c_str());
             break;
         }
+    }
+
+    void LoggerSystemComponent::RegisterTag(AZ::HashValue32 hashValue, const char* tagName)
+    {
+        RecordTag(hashValue, tagName);
+    }
+
+    void LoggerSystemComponent::VisitTags(const AZStd::function<void(const char* tagName, bool enabled)>& visitor)
+    {
+        // Catalog entries are immutable and never erased, so their names remain valid after unlocking.
+        AZStd::vector<AZStd::pair<HashValue32, const char*>> tags;
+        const auto& catalog = GetTagCatalog();
+        tags.reserve(catalog.size());
+        catalog.visit_all([&tags](const auto& entry)
+        {
+            tags.emplace_back(entry.first, entry.second.c_str());
+        });
+
+        AZStd::vector<HashValue32> enabledTags;
+        {
+            AZStd::scoped_lock lock(m_enabledTagsMutex);
+            enabledTags = m_enabledTags;
+        }
+        for (const auto& [hash, name] : tags)
+        {
+            visitor(name, AZStd::find(enabledTags.begin(), enabledTags.end(), hash) != enabledTags.end());
+        }
+    }
+
+    const char* LoggerSystemComponent::GetCurrentTag() const
+    {
+        return Debug::LogTagInternal::s_handlerTag;
     }
 
     void LoggerSystemComponent::SetLevel(const AZ::ConsoleCommandContainer& arguments)
@@ -164,6 +240,7 @@ namespace AZ
         {
             AZ::CVarFixedString argument{ arguments[i] };
             const AZ::HashValue32 tagHash = AZ::TypeHash32(argument.c_str());
+            RegisterTag(tagHash, argument.c_str());
             if (!IsTagEnabledHelper(tagHash))
             {
                 EnableLogHelper(tagHash);
@@ -177,6 +254,7 @@ namespace AZ
         {
             AZ::CVarFixedString argument{ arguments[i] };
             const AZ::HashValue32 tagHash = AZ::TypeHash32(argument.c_str());
+            RegisterTag(tagHash, argument.c_str());
             if (IsTagEnabledHelper(tagHash))
             {
                 DisableLogHelper(tagHash);
@@ -190,6 +268,7 @@ namespace AZ
         {
             AZ::CVarFixedString argument{ arguments[i] };
             const AZ::HashValue32 tagHash = AZ::TypeHash32(argument.c_str());
+            RegisterTag(tagHash, argument.c_str());
             if (IsTagEnabledHelper(tagHash))
             {
                 DisableLogHelper(tagHash);

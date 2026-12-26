@@ -81,6 +81,7 @@ ly_add_target(
         PRIVATE
             ${AZ_CORE_PIX_BUILD_DEPENDENCIES}
             3rdParty::mimalloc
+            3rdParty::xxhash
         PUBLIC
             3rdParty::Lua
             3rdParty::RapidJSON
@@ -89,6 +90,15 @@ ly_add_target(
             3rdParty::zstd
             3rdParty::cityhash
 )
+
+ly_install_files(
+    FILES "Platform/Common/VisualStudio/AzCore/Natvis/AzCore.natvis"
+    DESTINATION "Code/Framework/AzCore/Platform/Common/VisualStudio/AzCore/Natvis"
+)
+set_property(DIRECTORY APPEND_STRING PROPERTY O3DE_SUBDIRECTORY_INSTALL_CODE [[
+cmake_language(DEFER CALL target_sources AzCore INTERFACE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Platform/Common/VisualStudio/AzCore/Natvis/AzCore.natvis")
+]])
 
 ly_add_source_properties(
     SOURCES
@@ -203,6 +213,24 @@ if(PAL_TRAIT_TEST_GOOGLE_TEST_SUPPORTED)
             NAME AZ::AzCore.Tests
             LABELS REQUIRES_tiaf
         )
+        if(PAL_TRAIT_BUILD_HOST_TOOLS)
+            ly_add_target(
+                NAME AzCore.SymbolColdLoadTest EXECUTABLE
+                NAMESPACE AZ
+                FILES_CMAKE Tests/azcoresymbolcoldloadtest_files.cmake
+                BUILD_DEPENDENCIES PRIVATE AZ::AzCore
+                RUNTIME_DEPENDENCIES AZ::AzCoreTestDLL
+            )
+            ly_add_dependencies(AzCore.Tests AZ::AzCore.SymbolColdLoadTest)
+            add_test(
+                NAME AZ::AzCore.Tests.ColdSymbolLoad.main::TEST_RUN
+                COMMAND $<TARGET_FILE:AZ::AzCore.SymbolColdLoadTest>
+            )
+            set_tests_properties(AZ::AzCore.Tests.ColdSymbolLoad.main::TEST_RUN PROPERTIES
+                LABELS SUITE_main
+                TIMEOUT ${LY_TEST_DEFAULT_TIMEOUT}
+            )
+        endif()
         ly_add_googletest(
             NAME AZ::AzCore.Tests
             TEST_SUITE sandbox

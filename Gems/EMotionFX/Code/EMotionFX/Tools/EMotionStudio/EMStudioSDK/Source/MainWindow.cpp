@@ -72,7 +72,7 @@
 #include <EMotionFX/Source/Importer/Importer.h>
 #include <EMotionFX/Source/MotionManager.h>
 #include <EMotionFX/Source/MotionSet.h>
-#include <qnamespace.h>
+#include <Qt>
 AZ_PUSH_DISABLE_WARNING(4267, "-Wconversion")
 #include <ISystem.h>
 AZ_POP_DISABLE_WARNING
@@ -2328,9 +2328,7 @@ namespace EMStudio
             }
             if (!m_characterFiles.empty())
             {
-                // Need to defer loading the character until the layout is ready. We also
-                // need a couple of initializeGL/paintGL to happen before the character
-                // is being loaded.
+                // Give the layout time to initialize before loading the character.
                 QTimer::singleShot(1000, this, &MainWindow::LoadCharacterFiles);
             }
         }

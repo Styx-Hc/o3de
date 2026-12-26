@@ -6,12 +6,12 @@
 #
 
 o3de_fetch_content(mimalloc
-    VERSION "3.6.0"
+    VERSION "3.7.2"
     LICENSE "MIT"
-    URL "https://github.com/microsoft/mimalloc/archive/refs/tags/v3.6.0.tar.gz"
-    URL_HASH "c663101ba193b5b823c8541c1b719ab67e3ebf9976e425a02359a5cad5e52990"
+    URL "https://github.com/microsoft/mimalloc/archive/refs/tags/v3.7.2.tar.gz"
+    URL_HASH "17dc88504eeb6afd06608fb3ee9ded73e1b482a8a606fbccf195a0fd3200b7eb"
     GIT "https://github.com/microsoft/mimalloc.git"
-    GIT_HASH "b18ab4eef383f655e760881b02eff8af02800879"
+    GIT_HASH "d152301e379fd5040408a9a1f60b4b0db9811ab4"
     NO_ADD_SUBDIR
 )
 FetchContent_MakeAvailable(mimalloc)
@@ -39,7 +39,7 @@ target_include_directories(mimalloc SYSTEM
     PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/Include"
 )
 
-target_compile_options(mimalloc PRIVATE ${O3DE_COMPILE_OPTION_ENABLE_EXCEPTIONS})
+o3de_enable_exceptions(mimalloc PUBLIC)
 
 if(WIN32)
     ly_target_link_libraries(mimalloc PRIVATE advapi32)

@@ -8,6 +8,7 @@
 
 #include <PythonProxyBus.h>
 
+#include <EditorPythonBindings/EditorPythonBindingsBus.h>
 #include <EditorPythonBindings/PythonUtility.h>
 #include <Source/PythonTypeCasters.h>
 
@@ -90,8 +91,9 @@ namespace EditorPythonBindings
 
             return pybind11::cast<pybind11::none>(Py_None);
         }
-        
+
         class PythonProxyNotificationHandler final
+            : private EditorPythonBindingsNotificationBus::Handler
         {
         public:
             AZ_CLASS_ALLOCATOR(PythonProxyNotificationHandler, AZ::SystemAllocator);
@@ -115,10 +117,19 @@ namespace EditorPythonBindings
 
                 AZ_Assert(behaviorEBusEntry->second, "A null EBus:%s is in the Behavior Context!", behaviorEBusEntry->first.c_str());
                 m_ebus = behaviorEBusEntry->second;
+                BusConnect();
             }
 
             ~PythonProxyNotificationHandler()
             {
+                BusDisconnect();
+                Disconnect();
+            }
+
+            void OnPreFinalize() override
+            {
+                // Callbacks may own this handler, so keep it alive until Disconnect returns.
+                const pybind11::object owner = pybind11::cast(this, pybind11::return_value_policy::reference);
                 Disconnect();
             }
 
@@ -241,13 +252,13 @@ namespace EditorPythonBindings
             bool CreateHandler(const AZ::BehaviorEBus& ebus)
             {
                 DestroyHandler(ebus);
-                
+
                 AZ_Warning("python", ebus.m_createHandler, "Ebus (%s) does not have a handler creator.", ebus.m_name.c_str());
                 if (!ebus.m_createHandler)
                 {
                     return false;
                 }
-                
+
                 if (!ebus.m_createHandler->InvokeResult(m_handler))
                 {
                     AZ_Warning("python", ebus.m_createHandler, "Ebus (%s) failed to create a handler.", ebus.m_name.c_str());
@@ -276,18 +287,16 @@ namespace EditorPythonBindings
 
                 // find the callback for the event
                 auto* handler = reinterpret_cast<PythonProxyNotificationHandler*>(userData);
-                const auto& callbackEntry = handler->m_callbackMap.find(eventName);
-                if (callbackEntry == handler->m_callbackMap.end())
-                {
-                    return;
-                }
-
                 // This function can reach from multiple threads, which means OnEventGenericHook
                 // will require to acquire the Python GIL, make sure it tries to lock it using TryExecuteWithLock.
                 [[maybe_unused]] const bool executed = editorPythonEventsInterface->TryExecuteWithLock(
-                    [handler, eventName, callback = callbackEntry->second, eventIndex, result, numParameters, parameters]()
+                    [handler, eventName, eventIndex, result, numParameters, parameters]
                     {
-                        handler->OnEventGenericHook(eventName, callback, eventIndex, result, numParameters, parameters);
+                        const auto callbackEntry = handler->m_callbackMap.find(eventName);
+                        if (callbackEntry != handler->m_callbackMap.end())
+                        {
+                            handler->OnEventGenericHook(eventName, callbackEntry->second, eventIndex, result, numParameters, parameters);
+                        }
                     });
 
                 AZ_Error("python", executed,
@@ -308,7 +317,7 @@ namespace EditorPythonBindings
                 {
                     AZ::BehaviorArgument& behaviorValueParameter{ *(parameters + index) };
                     pythonParamters[index] = Convert::BehaviorValueParameterToPython(behaviorValueParameter, stackVariableAllocator);
-                    
+
                     if (pythonParamters[index].is_none())
                     {
                         AZ_Warning("python", false, "Ebus(%s) event(%s) failed to convert parameter at index(%d)", m_ebus->m_name.c_str(), eventName, index);
@@ -320,7 +329,7 @@ namespace EditorPythonBindings
                 {
                     pybind11::object pyResult = callback(pythonParamters);
 
-                    // store the result 
+                    // store the result
                     if (result && pyResult.is_none() == false)
                     {
                         // reset/prepare the stack allocator
@@ -328,6 +337,11 @@ namespace EditorPythonBindings
 
                         // Reset the result parameter
                         m_resultParam = {};
+
+                        // Keep the returned Python object alive until the next result. A proxy result is passed to native
+                        // code as a pointer into that object, and Python frees the proxy when its last reference drops.
+                        // Releasing it here makes BehaviorEBusHandler::CallResult copy freed memory.
+                        m_resultObject = pyResult;
 
                         const AZ::u32 traits = result->m_traits;
                         if (Convert::PythonToBehaviorValueParameter(*result, pyResult, m_resultParam, m_stackVariableAllocator))
@@ -356,6 +370,7 @@ namespace EditorPythonBindings
             AZStd::unordered_map<AZStd::string, pybind11::function> m_callbackMap;
             Convert::StackVariableAllocator m_stackVariableAllocator;
             AZ::BehaviorArgument m_resultParam;
+            pybind11::object m_resultObject;
         };
     }
 

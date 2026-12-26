@@ -27,7 +27,6 @@ set(FILES
     AzCore/std/parallel/config_Platform.h
     AzCore/std/string/fixed_string_Platform.inl
     ../Common/MSVC/AzCore/std/string/fixed_string_MSVC.inl
-    ../Common/VisualStudio/AzCore/Natvis/azcore.natvis
     ../Common/VisualStudio/AzCore/Natvis/azcore.natstepfilter
     ../Common/VisualStudio/AzCore/Natvis/azcore.natjmc
     ../Common/VisualStudio/AzCore/Natvis/rapidjson.natvis
@@ -59,6 +58,7 @@ set(FILES
     AzCore/Module/Internal/ModuleManagerSearchPathTool_Windows.cpp
     AzCore/Math/Internal/MathTypes_Windows.h
     ../Common/WinAPI/AzCore/Module/DynamicModuleHandle_WinAPI.cpp
+    ../Common/WinAPI/AzCore/Symbol/SymbolPlatform_WinAPI.cpp
     AzCore/NativeUI/NativeUISystemComponent_Windows.cpp
     AzCore/Platform_Windows.cpp
     AzCore/PlatformIncl_Platform.h

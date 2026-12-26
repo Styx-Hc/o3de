@@ -6,7 +6,6 @@
  *
  */
 
-
 #include "EditorDefs.h"
 
 #ifdef WIN32
@@ -27,6 +26,7 @@ AZ_POP_DISABLE_WARNING
 #include "CryEdit.h"
 
 // Qt
+#include <QApplication>
 #include <QCommandLineParser>
 #include <QSharedMemory>
 #include <QSystemSemaphore>
@@ -40,6 +40,7 @@ AZ_POP_DISABLE_WARNING
 #include <QDialogButtonBox>
 #include <QUrlQuery>
 #include <QThread>
+#include <QWidget>
 
 // AzCore
 #include <AzCore/Casting/numeric_cast.h>
@@ -137,7 +138,6 @@ AZ_POP_DISABLE_WARNING
 #include "EditorToolsApplication.h"
 
 #include <AzToolsFramework/Undo/UndoSystem.h>
-
 
 #if defined(AZ_PLATFORM_WINDOWS)
 #include <AzFramework/API/ApplicationAPI_Platform.h>
@@ -1536,7 +1536,10 @@ bool CCryEditApp::InitInstance()
     ((CCryDocManager*)m_pDocManager)->SetDefaultTemplate(pDocTemplate);
 
     auto mainWindow = new MainWindow();
-#ifdef Q_OS_MACOS
+    // On Linux, let the window manager draw the main window's title bar and border, as on macOS.
+    // With O3DE's own title bar the X11 window asks for no decorations, so the window manager gives
+    // it no resize border to drag.
+#if defined(Q_OS_MACOS) || defined(Q_OS_LINUX)
     auto mainWindowWrapper = new AzQtComponents::WindowDecorationWrapper(AzQtComponents::WindowDecorationWrapper::OptionDisabled);
 #else
     auto mainWindowWrapper = new AzQtComponents::WindowDecorationWrapper(AzQtComponents::WindowDecorationWrapper::OptionAutoTitleBarButtons);
@@ -2799,6 +2802,35 @@ bool CCryEditApp::CreateLevel(bool& wasCreateLevelOperationCancelled)
 //////////////////////////////////////////////////////////////////////////
 void CCryEditApp::OnNewComponent()
 {
+    // The Class Wizard uses a modeless PySide6 window, so a second action
+    // invocation must not execute ClassWizard.py again while it is open.
+    // Guard reentrant calls that can occur while the first window is starting.
+    static bool s_isLaunchingClassWizard = false;
+    if (s_isLaunchingClassWizard)
+    {
+        return;
+    }
+    const QScopedValueRollback<bool> launchGuard(s_isLaunchingClassWizard, true);
+
+    // Keep the original wizard in focus instead of creating another instance.
+    // An invisible window is closing and must not be re-shown before deletion.
+    for (QWidget* window : QApplication::topLevelWidgets())
+    {
+        if (window->objectName() == QStringLiteral("O3DEClassCreationWizard"))
+        {
+            if (window->isVisible())
+            {
+                if (window->isMinimized())
+                {
+                    window->showNormal();
+                }
+                window->raise();
+                window->activateWindow();
+            }
+            return;
+        }
+    }
+
     AZ::IO::FixedMaxPath enginePath = AZ::Utils::GetEnginePath();
     AZ::IO::FixedMaxPath projectPath = AZ::Utils::GetProjectPath();
     AZ::IO::FixedMaxPath scriptPath = enginePath / "Tools" / "ClassCreationWizard" / "ClassWizard.py";
@@ -3444,22 +3476,6 @@ extern "C" int AZ_DLL_EXPORT CryEditMain(int argc, char* argv[])
     // Must be set before QApplication is initialized, so that we support HighDpi monitors, like the Retina displays
     // on Windows 10
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
-
-    // QtOpenGL attributes and surface format setup.
-    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts, true);
-    QSurfaceFormat format = QSurfaceFormat::defaultFormat();
-    format.setDepthBufferSize(24);
-    format.setStencilBufferSize(8);
-    format.setVersion(2, 1);
-    format.setProfile(QSurfaceFormat::CoreProfile);
-    format.setSamples(8);
-    format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
-    format.setRenderableType(QSurfaceFormat::OpenGL);
-    format.setSwapInterval(0);
-#ifdef AZ_DEBUG_BUILD
-    format.setOption(QSurfaceFormat::DebugContext);
-#endif
-    QSurfaceFormat::setDefaultFormat(format);
 
     Editor::EditorQtApplication::InstallQtLogHandler();
 

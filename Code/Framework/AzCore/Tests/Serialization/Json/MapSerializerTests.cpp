@@ -7,6 +7,7 @@
  */
 
 #include <AzCore/Casting/numeric_cast.h>
+#include <AzCore/Serialization/Json/JsonUtils.h>
 #include <AzCore/Serialization/Json/MapSerializer.h>
 #include <AzCore/std/containers/map.h>
 #include <AzCore/std/string/string.h>
@@ -464,6 +465,27 @@ namespace JsonSerializationTests
 
  namespace JsonSerializationTests
  {
+    TEST_F(JsonMapSerializerTests, RoundTripPreservesLiteralBracesAndEmptyKey)
+    {
+        const StringMap input{{"", "empty"}, {"{}", "literal"}};
+        for (const bool keepDefaults : {false, true})
+        {
+            m_serializationSettings->m_keepDefaults = keepDefaults;
+            rapidjson::Document document;
+            const auto stored = AZ::JsonSerialization::Store(document, document.GetAllocator(), input, *m_serializationSettings);
+            ASSERT_EQ(AZ::JsonSerializationResult::Processing::Completed, stored.GetProcessing());
+            AZStd::string text;
+            ASSERT_TRUE(AZ::JsonSerializationUtils::WriteJsonString(document, text).IsSuccess());
+            rapidjson::Document parsed;
+            parsed.Parse(text.c_str());
+            ASSERT_FALSE(parsed.HasParseError());
+            StringMap output;
+            const auto loaded = AZ::JsonSerialization::Load(output, parsed, *m_deserializationSettings);
+            EXPECT_EQ(AZ::JsonSerializationResult::Processing::Completed, loaded.GetProcessing());
+            EXPECT_EQ(input, output);
+        }
+    }
+
     TEST_F(JsonMapSerializerTests, Load_DefaultForStringKey_LoadedBackWithDefaults)
     {
         using namespace AZ::JsonSerializationResult;
@@ -513,6 +535,25 @@ namespace JsonSerializationTests
         auto worldKey = values.find(TestString("World"));
         EXPECT_NE(values.end(), worldKey);
         EXPECT_STRCASEEQ("value_42", worldKey->second.m_value.c_str());
+    }
+
+    TEST_F(JsonMapSerializerTests, Load_UnsupportedStringKey_PreservesEmptyKeyValue)
+    {
+        using namespace AZ::JsonSerializationResult;
+
+        m_jsonDocument->Parse(R"([
+            { "Key": null, "Value": "discarded" },
+            { "Key": "next", "Value": "accepted" }
+        ])");
+        ASSERT_FALSE(m_jsonDocument->HasParseError());
+
+        StringMap values{{"", "original"}};
+        const ResultCode result = AZ::JsonSerialization::Load(values, *m_jsonDocument, *m_deserializationSettings);
+
+        EXPECT_EQ(Processing::PartialAlter, result.GetProcessing());
+        EXPECT_EQ(Outcomes::Unavailable, result.GetOutcome());
+        const StringMap expected{{"", "original"}, {"next", "accepted"}};
+        EXPECT_EQ(expected, values);
     }
 
     TEST_F(JsonMapSerializerTests, Load_DuplicateKey_EntryUpdated)
